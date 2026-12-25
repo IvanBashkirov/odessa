@@ -1,0 +1,1 @@
+import{S as e,kt as t,wt as n}from"./index-CJoQp6-a.js";function r(){let r;return{name:`_example`,order:150,init(i){let a=i.gfx.prepMaterial(new t({color:0xd9b26a,roughness:.9}));r=new n(new e(10,10,10),a),r.position.set(0,i.terrain.heightAt(0,0)+5,0),i.scene.add(r)},update(e){r.rotation.y+=e*.2}}}export{r as default};

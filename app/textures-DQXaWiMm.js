@@ -1,0 +1,1 @@
+var e={plain:0,concrete:1,limestone:2,brick:3,wood:4,paint:5,corrugated:6,chain:7,fabric:8,granite:9,rust:10,plaster:11,slate:12,pickets:13,po2:14,melon:15},t=[2,2,1.6,1,1,2,1,.4,.5,1,1.5,3,1,1,4,.3];e.plain,e.concrete,e.limestone,e.brick,e.wood,e.paint,e.corrugated,e.chain,e.fabric,e.granite,e.rust,e.plaster,e.slate,e.pickets,e.po2,e.melon;export{t as n,e as t};
