@@ -1,0 +1,1 @@
+{ "id": "lighthouse", "name": "Воронцовський маяк", "nameEn": "Vorontsov Lighthouse", "lat": 46.49653, "lon": 30.75999, "radius": 20, "loadDistance": 14000, "lowDistance": 700, "suppressOsm": [{ "type": "node", "id": 703128124 }], "clear": {} }

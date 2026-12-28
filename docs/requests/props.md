@@ -1,0 +1,15 @@
+# props → infra
+- **Billboards in tree crowns** (`tools/pipeline/infra/ads.ts`, `big()`): 29 of 856 `BIGBOARD`s have their 6 m panel inside a crown (e.g. x,z = -133,5725; -6376,-534; -8449,-1914). `clear()` only tests trunks. Before `put(T.BIGBOARD…)`, for each tree within 14 m reject the spot if `crownBaseOf(sp) * scale < 8` and any of the points at -3, -1.5, 0, 1.5, 3 m along the panel is closer to the trunk than `0.85 * SPECIES[sp].r * scale`. Working loader: `crowns` in `tools/pipeline/props/guard.ts`. `poles.bin` changes with it, so props has to run again afterwards.
+
+# props → buildings
+- **Garage doors** are drawn by you (`GND.GARAGE`: `door(…, s.door, 'metal')` in `families/common.ts`, far version in `lod.ts`); props has no garage-door type. (Courtyards owns the free-standing tin `garage` in `src/systems/courtyards/kit.ts`: it has two leaves and a padlock but no number, vent or rusted edge; same request there.) Asked for by the coordinator: steel double leaf with a centre gap and 3 strap hinges a side, welded L-frame and one diagonal per leaf, hasp + padlock at 1.05 m, a louvred vent 0.35 × 0.18 m high on one leaf, rust from the bottom edge up to 0.15-0.4 m (ragged), number painted by hand in white at 1.6 m (~0.3 m high, seeded by building id + bay).
+
+# props → next full props build (not done: tiles are frozen tonight)
+- **Wall `w232448846`, Frantsuzky Blvd (critic shot 26).** It is the garden wall of no. 40, not of the champagne factory. OSM draws it (1633.2, 4212.2) → (1606.8, 4125.8) and stops exactly at node 30 of the factory outline `w232448791`. OSM has no gate, entrance or driveway at that end. The open ground beyond is the factory's own street front, (1606.8, 4125.8) → (1600.1, 4102.3) → (1581.3, 4040.0), 89.5 m, with no barrier mapped.
+  1. Mapped boundary: a return of the same plaster wall (1606.8, 4125.8) → (1548.1, 4147.2), 62.5 m, which ends 5 m from the corner of house `w232448818`.
+  2. Factory front: a wall along the 89.5 m above. A factory needs a vehicle gate in it, but its place is NOT in OSM: a guess, to be marked as such.
+  3. At the other end OSM does have `barrier=gate` (node 2408013465 at 1636.6, 4222.3), 10.6 m past the wall's start, on the end of the next wall `w232448849` (starts 1635.8, 4219.9). Check that the 8 m between the two walls is closed.
+
+# props → roads: sidewalk lines that run into houses
+- `walk` edge 63331 (Staroportofrankivska, road 34987): (-1435.4, 1080.6) → **(-1447.3, 1083.3)** → (-1421.5, 1141.1). The middle point is inside house `w160639377`; the paving you draw is straight and correct. Suggested line: (-1435.4, 1080.6) → (-1434.3, 1086) → (-1429.4, 1106) → (-1424.6, 1127) → (-1421.5, 1141.1), checked in the game with a 1.2 m wide walker. Because of the stray line props also cut a wicket at (-1443.6, 1091.7) and a 4.6 m opening at (-1430.2, 1121.5) in the park fences; both close by themselves once the line is right and props is rebuilt.
+- Same pattern: 451 of 22,955 sidewalk edges have an inner point inside a building (raster 0.5 m, passages excluded), 231 of them within about 8 m of a fence. Script: `data/work/props/pattern.ts`.

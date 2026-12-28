@@ -1,0 +1,76 @@
+// Ланос. Fares, destinations everybody knows by another name, and a passenger who has something to say.
+import * as THREE from 'three';
+import type { Activity } from '../core/game';
+import type { Line } from '../api';
+import type { Place } from '@/systems/gazetteer/api';
+import { rngFor } from '@/shared/rng';
+import { headingTo } from '../core/game';
+import { L, tx, uah } from '../core/text';
+import { save } from '../core/save';
+interface Fare { who: string; name: string; to: string[]; ask: Line; talk: Line[]; out: Line; bad: Line; rush?: number }
+const RANK = { x: -15.73, z: 2201.17, heading: 96 };
+const FARES: Fare[] = [
+  { who: 'matron', name: 'Мадам с авоськой', to: ['new_market', 'moldavanka_courtyards', 'starokinnyi_market'], ask: ['Мне сюда: {p}. И не через Канатную, я эту дорогу знаю.', 'I need {p}. And not via Kanatna, I know that trick.'], talk: [['Вы {женаты|замужем}? Не отвечайте, я вижу по приборной доске.', 'Are you married? Don’t answer, I can see it from the dashboard.'], ['Мой покойный муж водил трамвай. Вот это был мужчина: никуда не сворачивал.', 'My late husband drove a tram. Now that was a man: never turned off his path.'], ['Тише на яме! У меня яйца!', 'Easy on the pothole! I’m carrying eggs!']], out: ['Спасибо. Довезли, как хрусталь. Возьмите сливу.', 'Thank you. You drove me like crystal. Have a plum.'], bad: ['Яйца теперь — омлет. Но вы старались.', 'The eggs are an omelette now. But you tried.'] },
+  { who: 'tourist', name: 'Турист', to: ['duke', 'opera', 'arcadia_beach', 'vorontsov_colonnade', 'potemkin_stairs'], ask: ['Добрый день! Нам вот сюда: {p}. Это далеко?', 'Good afternoon! To {p}, please. Is it far?'], talk: [['А правда, что в катакомбах до сих пор кто-то живёт?', 'Is it true that somebody still lives in the catacombs?'], ['А где тут самые вкусные бычки? Только честно.', 'Where are the best gobies here? Honestly.'], ['Мы сосчитали на лестнице двести ступенек. Жена — сто девяносто.', 'We counted two hundred steps on the stairs. My wife got a hundred and ninety.']], out: ['Какой город! Мы к вам ещё вернёмся.', 'What a city! We’ll be back.'], bad: ['Зато теперь мы знаем, что такое брусчатка.', 'Well, now we know what cobblestones are.'] },
+  { who: 'sailor', name: 'Моряк', to: ['sea_terminal', 'gambrinus', 'yacht_club_at_the_port'], ask: ['Шеф, {p}. Полгода берега не видел, вези красиво.', 'Chief, to {p}. Haven’t seen land for six months, take the pretty way.'], talk: [['В Сингапуре чисто. Но поговорить не с кем.', 'Singapore is clean. But there’s nobody to talk to.'], ['Ты знаешь, чем пахнет дом? Мазутом и акацией. Вот сейчас — акация.', 'You know what home smells of? Fuel oil and acacia. Right now it’s acacia.']], out: ['Держи. И матери позвони. Просто так.', 'Here. And ring your mother. For no reason.'], bad: ['Качало сильнее, чем в Бискае.', 'It rolled worse than the Bay of Biscay.'] },
+  { who: 'musician', name: 'Скрипач', to: ['philharmonic_new_exchange', 'musical_comedy_theatre', 'stoliarskyi_music_school'], ask: ['{p}, и я уже опоздал. Но вы не гоните: скрипка старше нас обоих.', 'To {p}, and I’m already late. But don’t race: the violin is older than both of us.'], talk: [['Вы слышите? У вас ремень генератора поёт. Ля-бемоль.', 'Do you hear it? Your alternator belt is singing. A flat.'], ['Столярский говорил: все дети талантливы, пока не заговорят мамы.', 'Stoliarsky used to say every child is gifted until the mothers start talking.']], out: ['Приходите вечером. Скажете — от скрипача, пустят на балкон.', 'Come tonight. Say the violinist sent you, they’ll let you onto the balcony.'], bad: ['Скрипка жива. Я — не уверен.', 'The violin is alive. I’m not so sure about me.'] },
+  { who: 'mother', name: 'Мама с дочкой', to: ['odesa_zoo', 'lanzheron_beach', 'odesa_circus', 'puppet_theatre'], ask: ['{p}, пожалуйста. Софа, поздоровайся с {дядей|тётей}!', 'We’re going to {p}. Sofa, say hello to the driver!'], talk: [['Софа, не открывай окно. Софа, закрой рот, продует. Софа!', 'Sofa, don’t open the window. Sofa, close your mouth, there’s a draught. Sofa!'], ['Она у нас и на пианино, и на фигурное, и на английский. А спит она в маршрутке.', 'She does piano, figure skating and English. She sleeps in the minibus.']], out: ['Софа, скажи спасибо. Сдачи не надо, она вам сиденье посмотрела.', 'Sofa, say thank you. Keep the change, she’s inspected your seat.'], bad: ['Софу укачало. Но ей понравилось.', 'Sofa got carsick. But she liked it.'] },
+  { who: 'chess_player', name: 'Гроссмейстер', to: ['soborna_square'], ask: ['На Соборку. У меня там отложенная партия с девяносто второго года.', 'To Soborka. I’ve had an adjourned game there since ninety-two.'], talk: [['Вы сейчас повернули направо. Интересный дебют.', 'You’ve just turned right. An interesting opening.'], ['Главное в жизни — не ходить ферзём раньше времени.', 'The main thing in life is not to bring out your queen too early.']], out: ['Грамотно доехали. Почти без зевков.', 'Competently driven. Hardly a blunder.'], bad: ['В этой позиции я бы сдался.', 'In that position I would have resigned.'] },
+];
+export const taxi: Activity = {
+  id: 'taxi', name: tx('Taxi: a Lanos and three fares', 'Таксі: «Ланос» і три пасажири', 'Такси: «Ланос» и три пассажира'),
+  blurb: tx('Pick people up at the station and take them where they say, not where the map says. Gently: some carry eggs.', 'Забирайте людей із вокзалу й везіть, куди кажуть. Обережно: дехто з яйцями.', 'Забирайте людей с вокзала и везите, куда скажут. Осторожно: у некоторых яйца.'),
+  at: () => RANK, best: (n) => L(tx(`best shift: ${uah(n)}`, `найкраща зміна: ${uah(n)}`, `лучшая смена: ${uah(n)}`)),
+  async run(r) {
+    const { g } = r, vs = g.ctx.use<any>('vehicles'); if (!vs) { g.toast(tx('The car is not ready yet', 'Машина ще не готова', 'Машина ещё не готова')); return; }
+    const lane = (p: { x: number; z: number }) => g.ctx.use<any>('roads')?.nearest(p.x, p.z, 90) ?? { ...p }; const R = g.ctx.use<any>('roads'), live = [...(vs.live ?? [])] as any[];
+    /** no parked car (asked from the parking layer: their collision shapes come later) over the car's own length and the first metres ahead */
+    const open = (x: number, z: number, dx: number, dz: number, ahead: number) => { let ok = true; vs.parkedNear?.(x, z, 16, (c: any) => { const al = (c.x - x) * dx + (c.z - z) * dz, sd = Math.abs((c.x - x) * -dz + (c.z - z) * dx); if (al > -c.length / 2 - 2.8 && al < c.length / 2 + ahead && sd < c.width / 2 + 1.25) ok = false; }); return ok; };
+    /** a clear bit of the right-hand lane near p, and the way the lane runs */
+    const kerbside = (p: { x: number; z: number }) => {
+      for (const ahead of [9, 3.2]) for (const rad of [10, 22, 34, 46, 60, 80]) for (let q = 0; q < 8; q++) for (const off of [2, 1, 0]) {
+        const n = R?.nearest(p.x + Math.cos(q * 0.785) * rad, p.z + Math.sin(q * 0.785) * rad, 40), e = n && (R.nearest(n.x + 4, n.z, 12) ?? null); if (!n || !e || (n.edge.width ?? 6) < 5.5) continue;
+        let dx = e.x - n.x, dz = e.z - n.z, l = Math.hypot(dx, dz); if (l < 0.8) { const o = R.nearest(n.x, n.z + 4, 12); if (!o) continue; dx = o.x - n.x; dz = o.z - n.z; l = Math.hypot(dx, dz); } if (l < 0.8) continue; dx /= l; dz /= l;
+        const x = n.x - dz * off, z = n.z + dx * off, y = g.col.groundAt(x, z); if (!open(x, z, dx, dz, ahead) || live.some((v) => Math.hypot(v.object.position.x - x, v.object.position.z - z) < 8) || ![-2.2, 0, 2.2].every((t) => g.col.isClear(x + dx * t, z + dz * t, 1.0, y + 0.5, y + 1.6))) continue; return { x, z, heading: headingTo({ x, z }, { x: x + dx, z: z + dz }) };
+      } return null;
+    };
+    if (r.dist(RANK) > 400 && !R) return;
+    const from = kerbside(r.dist(RANK) < 400 ? RANK : g.pos) ?? { ...lane(g.pos), heading: g.player.heading };
+    r.goal(tx('Your Lanos', 'Ваш «Ланос»', 'Ваш «Ланос»'), tx('W to go, S to brake, F to get out', 'W — їхати, S — гальмо, F — вийти', 'W — ехать, S — тормоз, F — выйти')); let car: any; const rel = g.ctx.use<any>('traffic')?.requestClear?.(from.x, from.z, 9); await r.wait(0.4); const w0 = g.ctx.elapsed;
+    await r.until(() => { let free = true; g.ctx.use<any>('traffic')?.near?.(from.x, from.z, 9, (v: any) => { if (Math.hypot(v.x - from.x, v.z - from.z) < v.length / 2 + 3.4) free = false; }); return free || g.ctx.elapsed - w0 > 12; }); car = vs.spawn('lanos', { x: from.x, z: from.z, heading: from.heading ?? 0, taxi: true, seed: 5, dirt: 0.35 }); rel?.();
+    r.onEnd(() => { if (g.player.mounted?.ref === car || g.player.mode === 'vehicle') { car.occupied = false; } else car.dispose(); });
+    // straight behind the wheel: at the rank the other cabs' prompts would get in the way
+    await g.skipTo(g.ctx.time.hours + 0.1, tx('Uncle Fima has gone to lunch.\nThe Lanos is yours till he comes back.', 'Дядя Фіма пішов обідати.\n«Ланос» ваш, доки не повернеться.', 'Дядя Фима ушёл обедать.\n«Ланос» ваш, пока не вернётся.')); if (g.player.mode === 'foot') { g.player.teleport(from.x + 2.2, from.z); await r.wait(0.5); await r.until(() => !g.player.teleporting); g.player.mount(car.mountable); g.player.setLook?.(car.heading, -8); } r.mark('car', car.object.position, 'Ланос'); await r.until(() => g.player.mode === 'vehicle' && Math.hypot(car.object.position.x - g.pos.x, car.object.position.z - g.pos.z) < 6); r.mark('car', null);
+    let sum = 0, bump = 0; r.onEnd(g.ctx.bus.on('vehicle:impact', (e) => { if (e.vehicle === car) bump += Math.min(3, e.force ?? 1); })); const rnd = rngFor('taxi', save.acts.taxi?.n ?? 0, Math.floor(g.ctx.time.hours)), pool = [...FARES];
+    const at = () => car.object.position as THREE.Vector3, stop = async (p: { x: number; z: number }, rad: number) => { await r.until(() => Math.hypot(at().x - p.x, at().z - p.z) < rad && Math.abs(car.speed) < 0.8); };
+    const drive = (p: { x: number; z: number }, q: { x: number; z: number }) => R?.route({ x: p.x, z: p.z }, { x: q.x, z: q.z }, 'car') as { pts: Float32Array; length: number } | null;
+    /** the way a drive sets off (or, from its end, comes in): unit vector */
+    const way = (w: { pts: Float32Array }, end = false) => { const P = w.pts, n = P.length; let i = end ? n - 4 : 2; const x0 = end ? P[n - 2] : P[0], z0 = end ? P[n - 1] : P[1]; while (i > 0 && i < n - 2 && Math.hypot(P[i] - x0, P[i + 1] - z0) < 8) i += end ? -2 : 2; const s = end ? -1 : 1, dx = (P[i] - x0) * s, dz = (P[i + 1] - z0) * s, l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; };
+    /** who waves next, and where they are going: somebody whose trip leads the way the car already points and is under 2.6 km by road, else the least bad (the one-way streets make some neighbours far) */
+    const next = (): { f: Fare; to: Place } => {
+      const c = at(), h = car.heading * Math.PI / 180, all: { f: Fare; to: Place; l: number; back: boolean }[] = []; for (const f of pool) for (const i of f.to) { const p = g.gaz?.place(i); if (!p || Math.hypot(p.x - c.x, p.z - c.z) < 350) continue; const w = drive(c, lane(p)); if (!w || w.pts.length < 4) continue; const d = way(w); all.push({ f, to: p, l: w.length, back: d[0] * Math.sin(h) - d[1] * Math.cos(h) < -0.25 }); }
+      const near = all.filter((o) => !o.back && o.l < 2600), who = [...new Set(near.map((o) => o.f))], f = who[Math.floor(rnd() * who.length)], mine = near.filter((o) => o.f === f); return mine[Math.floor(rnd() * mine.length)] ?? all.sort((p, q) => p.l - q.l + (p.back ? 1500 : 0) - (q.back ? 1500 : 0))[0] ?? { f: pool[0], to: g.gaz!.place('duke')! };
+    };
+    /** price in metres of setting off at an angle with this cosine: turning right round between parked cars is no fun for anybody */
+    const round = (c: number) => (1 - c) * 60 + (c < -0.25 ? 900 : 0);
+    /** where the next fare waves from: judged by the drive there, not by the crow (across a one-way square 40 m can be 900), ahead rather than behind, and so that the car already points the way they want to go */
+    const hail = (a0: number, want: number, to: Place) => {
+      const c = at(), h = car.heading * Math.PI / 180, end = lane(to), all: { n: any; cost: number; w: { pts: Float32Array } }[] = [];
+      for (const f of [1, 0.6, 1.6, 2.2]) for (let q = 0; q < 10; q++) { const a = a0 + q * 0.628, n = lane({ x: c.x + Math.cos(a) * want * f, z: c.z + Math.sin(a) * want * f }); if (!n.edge || (n.edge.width ?? 6) < 5.5 || Math.hypot(n.x - c.x, n.z - c.z) < 25) continue; const w = drive(c, n); if (!w || w.pts.length < 4) continue; const d = way(w); all.push({ n, w, cost: Math.abs(w.length - want) + round(d[0] * Math.sin(h) - d[1] * Math.cos(h)) }); }
+      all.sort((p, q) => p.cost - q.cost); all.length = Math.min(all.length, 12); for (const o of all) { const w = drive(o.n, end); if (!w || w.pts.length < 4) { o.cost += 400; continue; } const a = way(o.w, true), b = way(w); o.cost += round(a[0] * b[0] + a[1] * b[1]); }
+      return all.sort((p, q) => p.cost - q.cost)[0]?.n ?? lane({ x: c.x + Math.cos(a0) * want, z: c.z + Math.sin(a0) * want });
+    };
+    for (let k = 0; k < 3 && pool.length; k++) {
+      const { f, to } = next(); pool.splice(pool.indexOf(f), 1); const a = rnd() * 6.28, d0 = k ? 170 + rnd() * 120 : 60; const kerb = hail(a, d0, to), door = new THREE.Vector3(kerb.x, 0, kerb.z);
+      const w = g.ctx.use<any>('roads')?.walk?.nearest?.(kerb.x, kerb.z, 25), px = w?.x ?? kerb.x + 4, pz = w?.z ?? kerb.z + 4; const man = g.cast.add({ id: `fare${k}${f.who}`, who: f.who, name: f.name, x: px, z: pz, heading: headingTo({ x: px, z: pz }, kerb), clips: ['wave', 'idle', 'beckon'], range: 160 }); r.onEnd(() => man.remove());
+      r.goal(tx('A passenger', 'Пасажир', 'Пассажир'), tx('Pull up beside them', 'Під’їдьте й зупиніться поруч', 'Подъедьте и остановитесь рядом'), `${k + 1}/3`); r.lead({ x: door.x, z: door.z, name: f.name }); r.mark('fare', man, f.name); await stop(door, 20); r.lead(null); r.mark('fare', null);
+      const c = at(); await Promise.race([man.walkTo(c.x + (px - c.x) * 0.18, c.z + (pz - c.z) * 0.18, 1.7), r.wait(4)]); man.remove(); g.ctx.bus.emit('vehicle:door', { vehicle: car, open: false, kind: 'car' });
+      const nm = to.nick || to.ru, end = lane(to), km = Math.hypot(end.x - c.x, end.z - c.z) / 1000;
+      g.say(f.name, [f.ask[0].replace('{p}', nm), f.ask[1].replace('{p}', to.en)]); r.goal(ctxName(g, to), f.name, `${k + 1}/3`); r.lead({ x: end.x, z: end.z, name: nm }); r.mark('fare', { x: end.x, z: end.z }, nm); bump = 0; const T = g.ctx.elapsed; let said = 0;
+      const off = r.tick(() => { if (said < f.talk.length && g.ctx.elapsed - T > 14 + said * 17 && Math.abs(car.speed) > 2) g.say(f.name, f.talk[said++]); }); await stop(end, (end.dist ?? 0) > 40 ? 38 : 32); off(); r.lead(null); r.mark('fare', null);
+      const pay = Math.round((70 + km * 32) / 5) * 5, ok = bump < 3, tip = ok ? 20 + Math.round(rnd() * 4) * 10 : 0; await r.say(f.name, ok ? f.out : f.bad); g.earn(pay + tip, tip ? L(tx(`with ${tip} tip`, `з чайовими ${tip}`, `с чаевыми ${tip}`)) : f.name); sum += pay + tip;
+    }
+    r.score = sum; r.done = true; g.toast(tx(`Shift over: ${uah(sum)}. The car is yours till you get out.`, `Зміну закінчено: ${uah(sum)}. Машина ваша, поки не вийдете.`, `Смена окончена: ${uah(sum)}. Машина ваша, пока не выйдете.`), 'food', 6000);
+  },
+};
+const ctxName = (g: any, p: Place) => g.ui.names({ uk: p.uk, ru: p.ru, en: p.en }).title as string;

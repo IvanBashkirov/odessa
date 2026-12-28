@@ -1,0 +1,29 @@
+// Двенадцатый стул. Six riddles in home-made verse; the last chair is where it has always stood.
+import type { Activity } from '../core/game';
+import type { Line } from '../api';
+import { h } from '@/systems/ui/dom';
+import { L, tx } from '../core/text';
+import { actData, touch } from '../core/save';
+interface Clue { at: string; r: number; verse: string; gloss: string; hint: string; hintEn: string; found: Line }
+const CLUES: Clue[] = [
+  { at: 'pushkin_fountain', r: 13, verse: 'Он вышел в бронзе, как на бал,\nно к Думе встал спиной:\nона ему, шо обещал,\nне отдала казной.', gloss: 'He came in bronze as to a ball,\nyet turned his back upon the Hall:\nthey promised him, the city’s own,\nand never paid him for the stone.', hint: 'Поэт на бульваре. Внизу ещё рыбы плюются.', hintEn: 'A poet on the Boulevard. Down below, fish are spitting.', found: ['Под стулом записка: «Бриллиантов нет. Идите дальше, вам полезно ходить».', 'Under the chair, a note: “No diamonds. Keep going, walking is good for you.”'] },
+  { at: 'gun_of_hms_tiger', r: 10, verse: 'Я плыл сюда с большим огнём,\nа сел на мель за Фонтаном.\nТеперь детишки день за днём\nсидят на мне. Я — ветеран.', gloss: 'I sailed here breathing fire and flame\nand ran aground, to my great shame.\nNow children climb me every day:\na veteran, retired to play.', hint: 'Чугунная и смотрит в порт. Верхом на ней сидели все.', hintEn: 'Cast iron, looking at the port. Everyone has sat astride it.', found: ['Обивка вспорота до нас. Почерк знакомый: торопились.', 'The upholstery was ripped before us. A familiar hand: in a hurry.'] },
+  { at: 'atlantes', r: 14, verse: 'Мы держим небо, а не дом,\nпод звёздами — вдвоём.\nСосед твердит: «Передохнём».\nНо как мы шар бросим потом?', gloss: 'We hold no house, we hold the sky,\nthe two of us, and stars hard by.\n“Let’s take a rest,” my neighbour’s plea.\nAnd drop the globe? Not I. Not me.', hint: 'Гоголя, пять. Двое мужчин и один глобус.', hintEn: 'Hohol Street. Two men and one globe.', found: ['На сиденье написано: «Не этот». Честные люди.', 'On the seat it says: “Not this one”. Honest people.'] },
+  { at: 'pasazh_arcade', r: 26, verse: 'Зайдёшь ты с Дерибасовской франт,\nа выйдешь — на Преображенской, другой.\nБогини, голуби, гигант\nиз гипса — машет нам рукой.', gloss: 'Go in from Deribasivska street a swell,\ncome out on Preobrazhenska, who can tell?\nWith goddesses and pigeons in the glass\nand plaster giants waving as you pass.', hint: 'Улица под крышей. Там чинят часы.', hintEn: 'A street with a roof. They mend watches there.', found: ['Часовщик говорит: «Стул был. Ушёл в сторону сада. Стулья теперь все ходят».', 'The watchmaker says: “There was a chair. It went towards the garden. All chairs walk these days.”'] },
+  { at: 'leonid_utiosov_on_the_bench', r: 9, verse: 'Он пел — и пел весь пароход,\nи двор, и порт, и мать моя.\nТеперь на лавочке он ждёт,\nкогда подсядем ты и я.', gloss: 'He sang, and all the steamer sang,\nthe yard, the port, my mother too.\nNow on a bench he waits a while\nfor me to come and sit, and you.', hint: 'Городской сад. На лавочке всегда есть одно место.', hintEn: 'The City Garden. There’s always one free place on the bench.', found: ['Он ничего не сказал. Но посмотрел вправо.', 'He said nothing. But he glanced to one side.'] },
+  { at: 'the_twelfth_chair', r: 7, verse: 'Двенадцать было нас, родных,\nодин остался — на виду.\nВсе ищут в нём камней чужих,\nа он стоит себе в саду.', gloss: 'Twelve of us once, one family,\nand one is left for all to see.\nThey search its seat for others’ gold;\nit simply stands there, brave and old.', hint: 'Совсем рядом. Садиться можно.', hintEn: 'Very close. You may sit on it.', found: ['Бриллиантов нет. Но вы прошли пол-Одессы, и никто вас не торопил. Это и есть клад.', 'No diamonds. But you’ve walked half of Odesa and nobody rushed you. That’s the treasure.'] },
+];
+export const chairs: Activity = {
+  id: 'chairs', name: tx('The twelfth chair', 'Дванадцятий стілець', 'Двенадцатый стул'),
+  blurb: tx('Six riddles in home-made verse. Diamonds not guaranteed.', 'Шість загадок у саморобних віршах. Діаманти не гарантовано.', 'Шесть загадок в самодельных стихах. Бриллианты не гарантированы.'), at: () => ({ x: 196, z: 216 }),
+  async run(r, args) {
+    const { g } = r, S = actData('chairs', { i: 0 }); if (S.i >= CLUES.length) S.i = 0; const en = g.ctx.settings.lang === 'en';
+    const paper = h('div.gp-verse.mini'); g.layer.append(paper); r.onEnd(() => paper.remove()); paper.hidden = true;
+    for (let i = args.from ?? S.i; i < CLUES.length; i++) {
+      const c = CLUES[i], p = g.gaz?.place(c.at) ?? (c.at === 'atlantes' ? g.gaz?.place('falz_fein_house_with_atlantes') : undefined); if (!p) continue; r.goal(tx('The twelfth chair', 'Дванадцятий стілець', 'Двенадцатый стул'), tx('Go where the verse points', 'Ідіть, куди веде вірш', 'Идите, куда ведёт стих'), `${i + 1}/${CLUES.length}`);
+      const big = h('div.gp-verse', null, c.verse, en ? h('small', null, c.gloss) : null); g.layer.append(big); g.sound('ui_click', null, 0.6); await r.wait(args.fast ? 0.5 : 11); big.remove(); paper.hidden = false; paper.replaceChildren(c.verse, en ? h('small', null, c.gloss) : ''); let t = 0; const off = r.tick((dt) => { t += dt; if (t > 150 && t - dt <= 150) g.say('Записка', [c.hint, c.hintEn]); if (t > 330 && t - dt <= 330) r.mark('clue', p, '?'); });
+      await r.near(p, c.r, { onFoot: true }); await r.use(() => g.pos, 2, i === CLUES.length - 1 ? tx('Look under the chair', 'Зазирнути під стілець', 'Заглянуть под стул') : tx('Look around', 'Пошукати', 'Поискать'), { when: () => r.dist(p) < c.r + 1 }); off(); r.mark('clue', null); paper.hidden = true; await r.say('Записка', c.found); S.i = i + 1; touch();
+    }
+    S.i = 0; touch(); g.audio?.playMusic?.('discovery'); g.earn(120, L(tx('for shoe leather', 'на підметки', 'на подмётки'))); r.done = true;
+  },
+};

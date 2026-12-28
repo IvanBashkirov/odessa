@@ -1,0 +1,37 @@
+{
+ "id": "port_hotel",
+ "name": "Готель «Одеса»",
+ "nameEn": "Hotel Odesa",
+ "lat": 46.491538,
+ "lon": 30.747032,
+ "radius": 45,
+ "loadDistance": 9000,
+ "lowDistance": 350,
+ "suppressOsm": [
+  {
+   "type": "way",
+   "id": 37193676
+  },
+  {
+   "type": "way",
+   "id": 233875703
+  },
+  {
+   "type": "way",
+   "id": 233875704
+  },
+  {
+   "type": "way",
+   "id": 233875705
+  },
+  {
+   "type": "way",
+   "id": 439222230
+  },
+  {
+   "type": "way",
+   "id": 1228977003
+  }
+ ],
+ "clear": {}
+}

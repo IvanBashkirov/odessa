@@ -1,0 +1,60 @@
+{
+ "w160454359": {
+  "id": "w160454359",
+  "tags": {
+   "addr:housenumber": "7",
+   "addr:postcode": "65082",
+   "addr:street": "вулиця Гоголя",
+   "alt_name": "Будинок з атлантами",
+   "alt_name:en": "House with atlateans",
+   "alt_name:ru": "Дом с атлантами",
+   "building": "apartments",
+   "building:levels": "4",
+   "historic": "building",
+   "name": "Прибутковий будинок Фальц-Фейна",
+   "name:pl": "Budynek Phalz-Phein",
+   "name:ru": "Доходный дом Фальц-Фейна",
+   "name:uk": "Прибутковий будинок Фальц-Фейна",
+   "tourism": "attraction"
+  },
+  "polygons": [
+   {
+    "outer": [
+     -378.415,
+     -193.42,
+     -378.507,
+     -182.571,
+     -378.515,
+     -181.726,
+     -388.435,
+     -181.804,
+     -388.435,
+     -174.011,
+     -388.458,
+     -171.11,
+     -408.09,
+     -171.277,
+     -408.067,
+     -173.911,
+     -407.968,
+     -193.687
+    ],
+    "holes": []
+   }
+  ]
+ },
+ "n5137663351": {
+  "id": "n5137663351",
+  "tags": {
+   "artwork_type": "sculpture",
+   "name": "Атланти",
+   "name:en": "Atlas",
+   "name:uk": "Атланти",
+   "tourism": "artwork",
+   "wikidata": "Q331327",
+   "wikipedia": "uk:Теламон"
+  },
+  "x": -407.399,
+  "z": -192.753
+ }
+}

@@ -1,0 +1,13 @@
+import type { Activity } from '../core/game';
+import { walkhome } from './walkhome';
+import { market } from './market';
+import { promenade } from './promenade';
+import { opening } from './opening';
+import { fishing } from './fishing';
+import { taxi } from './taxi';
+import { tram } from './tram';
+import { photo } from './photo';
+import { chairs } from './chairs';
+import { bench, cats, domino, tram5 } from './yardlife';
+import { beach, glasses, melon, semki } from './small';
+export const ACTIVITIES: Activity[] = [promenade, market, domino, bench, cats, tram5, walkhome, fishing, taxi, tram, photo, chairs, beach, semki, melon, glasses, opening];

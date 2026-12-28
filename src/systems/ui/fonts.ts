@@ -1,0 +1,14 @@
+import '@fontsource/pt-sans/latin-400.css'; import '@fontsource/pt-sans/cyrillic-400.css';
+import '@fontsource/pt-sans/latin-700.css'; import '@fontsource/pt-sans/cyrillic-700.css';
+import '@fontsource/pt-sans-narrow/latin-400.css'; import '@fontsource/pt-sans-narrow/cyrillic-400.css';
+import '@fontsource/pt-sans-narrow/latin-700.css'; import '@fontsource/pt-sans-narrow/cyrillic-700.css';
+import '@fontsource/pt-serif/latin-400.css'; import '@fontsource/pt-serif/cyrillic-400.css';
+import '@fontsource/pt-serif/latin-700.css'; import '@fontsource/pt-serif/cyrillic-700.css';
+import '@fontsource/pt-serif/latin-400-italic.css'; import '@fontsource/pt-serif/cyrillic-400-italic.css';
+import '@fontsource/playfair-display/latin-700.css'; import '@fontsource/playfair-display/cyrillic-700.css';
+import '@fontsource/lobster/latin-400.css'; import '@fontsource/lobster/cyrillic-400.css';
+import '@fontsource/pt-sans/latin-ext-400.css';
+import '@fontsource/pt-sans/latin-ext-700.css';
+import '@fontsource/pt-sans-narrow/latin-ext-700.css';
+import '@fontsource/pt-serif/latin-ext-400.css';
+import '@fontsource/pt-serif/latin-ext-700.css';

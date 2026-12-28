@@ -1,0 +1,13 @@
+node_modules
+dist
+data/raw
+data/work
+shots
+.DS_Store
+*.blend1
+__pycache__/
+*.pyc
+CLAUDE.local.md
+.claude/settings.local.json
+# internal notes that are not part of the project
+docs/research/

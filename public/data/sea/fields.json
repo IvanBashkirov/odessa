@@ -1,0 +1,1 @@
+{"version":1,"near":{"minX":-1300,"minZ":-8200,"cell":4,"cols":1200,"rows":5500,"sdfScale":0.01,"clamp":130},"far":{"minX":-11500,"minZ":-19000,"cell":24,"cols":1600,"rows":2150,"sdfScale":0.05,"clamp":1500}}

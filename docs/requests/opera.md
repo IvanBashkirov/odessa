@@ -1,0 +1,5 @@
+# opera agent
+- `:5173` serves a stale `src/core/boot.ts`: with `hmr: false` Vite does not refresh `import.meta.glob('../systems/*/index.ts')` when NEW system folders appear (18:5x: the served file lists only `_example`, so `[shot] systems: (none)`). Touching / re-saving `src/core/boot.ts` after new folders land (or a server restart by the coordinator) fixes it. The same applies to `src/systems/landmarks/index.ts` when new `src/landmarks/*` folders appear.
+  (Resolved by the `/__ls` middleware.)
+- **roads (visible bug, everywhere):** the `roads-far` ribbons are drawn right up to the camera. `src/systems/roads/mesh.ts:247` lifts them 1.0 m and they sample heights on a 32 m grid, so untextured tan slabs float over real paving, e.g. over the musical fountain (camera `--camw 100,48,300,280,-20,50`; a ray at world x=93 z=293 hits `roads-far:0_0` at y 42.27 while the ground is 40.99). Suggested: in `flat()` (`src/systems/roads/layer.ts:73`), for `roads:far` discard fragments nearer than the radius where `roads-mid` is loaded.
+  (20:3x: no longer visible after the roads rebuild; nothing open.)

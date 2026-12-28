@@ -1,0 +1,20 @@
+{
+ "id": "port_gate",
+ "name": "Прохідна Одеського порту",
+ "lat": 46.485269,
+ "lon": 30.747452,
+ "radius": 16,
+ "suppressOsm": [
+  {
+   "type": "node",
+   "id": 528589661
+  },
+  {
+   "type": "node",
+   "id": 3906848318
+  }
+ ],
+ "loadDistance": 700,
+ "lowDistance": 160,
+ "clear": {}
+}

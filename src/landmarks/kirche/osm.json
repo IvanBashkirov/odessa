@@ -1,0 +1,69 @@
+{
+ "w160465495": {
+  "id": "w160465495",
+  "tags": {
+   "addr:housenumber": "68",
+   "addr:postcode": "65023",
+   "addr:street": "вулиця Новосельського",
+   "amenity": "place_of_worship",
+   "building": "church",
+   "building:levels": "5",
+   "denomination": "lutheran",
+   "drnpu:criteria": "OA",
+   "heritage": "2",
+   "heritage:operator": "drnpu",
+   "heritage:website": "https://mcsc.gov.ua/kulturna-spadshchyna/derzhavnyy-reiestr-nerukhomykh-pam-iatok-ukrainy/",
+   "heritage:wikimedia_commons": "File:Таблички Лютеранської церкви св. Павла.jpg",
+   "live_music": "yes",
+   "loc_name": "Одеська кірха",
+   "loc_name:ru": "Одесская кирха",
+   "loc_name:uk": "Одеська кірха",
+   "music_genre": "instrumental",
+   "name": "Німецька євангелійсько-лютеранська церква св. Павла",
+   "name:de": "St. Paul",
+   "name:en": "St. Paul Cathedral",
+   "name:ru": "Немецкая евангельско-лютеранская церковь св. Павла",
+   "name:uk": "Німецька євангелійсько-лютеранська церква св. Павла",
+   "official_name": "Кафедральний Собор Св. Павла Німецької Євангелічно-Лютеранської Церкви України",
+   "official_name:en": "Lutheran St. Pauls Cathedral of the German Evangelical Lutheran Church of Ukraine",
+   "official_name:uk": "Кафедральний Собор Св. Павла Німецької Євангелічно-Лютеранської Церкви України",
+   "opening_hours": "Tu-Su 11:00-18:00",
+   "religion": "christian",
+   "start_date": "1897",
+   "surveillance": "indoor",
+   "surveillance:type": "camera",
+   "toilets": "yes",
+   "toilets:access": "customers",
+   "wheelchair": "no",
+   "wikidata": "Q833593",
+   "wikipedia": "uk:Лютеранська церква Святого Павла (Одеса)"
+  },
+  "polygons": [
+   {
+    "outer": [
+     -1292.175,
+     550.835,
+     -1290.593,
+     551.814,
+     -1287.138,
+     550.224,
+     -1283.184,
+     555.404,
+     -1284.973,
+     559.106,
+     -1283.115,
+     562.196,
+     -1281.557,
+     565.909,
+     -1306.08,
+     586.307,
+     -1321.82,
+     569.655,
+     -1297.166,
+     547.734
+    ],
+    "holes": []
+   }
+  ]
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "w327659088": {
+  "id": "w327659088",
+  "tags": {
+   "addr:housenumber": "18",
+   "addr:street": "вулиця Святослава Караванського",
+   "architect": "Колович О.М.",
+   "building": "synagogue",
+   "building:levels": "3",
+   "drnpu:criteria": "OA;OM",
+   "drnpu:inscription_date": "2008-06-20",
+   "heritage": "4",
+   "heritage:operator": "drnpu",
+   "heritage:website": "https://mkip.gov.ua/content/derzhavniy-reestr-neruhomih-pamyatok-ukraini.html",
+   "name": "Пам'ятка архітектури: Будівля Бродської синагоги та огорожа",
+   "name:uk": "Пам'ятка архітектури: Будівля Бродської синагоги та огорожа",
+   "note": "В реестре адрес памятника \"Пушкинская, 20 угол Жуковского, 18\"; табличка висит на здании архива, но адрес архива Жуковского, 18; непонятно, где дом Пушкинская, 20.",
+   "ref:drnpu": "698-Од",
+   "start_date": "1863..1870"
+  },
+  "polygons": [
+   {
+    "outer": [
+     60.126,
+     901.881,
+     94.416,
+     905.561,
+     91.613,
+     931.561,
+     57.324,
+     927.882
+    ],
+    "holes": []
+   }
+  ]
+ }
+}
